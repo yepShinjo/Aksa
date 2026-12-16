@@ -7,14 +7,15 @@ Set the phone to Bahasa Indonesia (the app default) before taking them.
 |------|-----------------|
 | S01 | AKSA icon on the phone's home screen / app drawer |
 | S02 | Splash screen (orange screen with logo) |
-| S03 | Camera permission sheet ("Allow Aksa to use your camera?") |
 | S04 | Interactive guide on Beranda (any step, e.g. "Ambil Foto") |
 | S05 | Interactive guide on Kamus (e.g. "Cari Aksara") |
+| S05b | Interactive guide on Pengaturan |
 | S06 | Aksa Lens (Beranda) before scanning – camera view, buttons visible |
 | S07 | Real-time scan: boxes + Latin text panel on a short word |
 | S08 | Real-time scan on text with 2+ lines |
 | S09 | Choosing an image from the gallery (system picker) |
-| S10 | Crop/rotate editor (uCrop) with an aksara image loaded |
+| S10 | Crop editor (uCrop) with an aksara image loaded |
+| S10b | Rotate tool in the same editor |
 | S11 | Result page (hasil deteksi) from a photo |
 | S12 | Kamus list |
 | S13 | Kamus search result (e.g. type "ka") |

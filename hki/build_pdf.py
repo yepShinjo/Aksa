@@ -575,8 +575,7 @@ def build():
                    "3 detik, lalu masuk ke halaman Beranda (Aksa Lens). Pada pemakaian pertama, "
                    "aplikasi meminta izin kamera. Ketuk <b>Allow</b> agar pemindai dapat digunakan."))
     story.append(shot_row(("S01", "Ikon AKSA di layar utama ponsel", 24 * mm),
-                          ("S02", "Layar pembuka (splash screen)"),
-                          ("S03", "Permintaan izin kamera")))
+                          ("S02", "Layar pembuka (splash screen)")))
 
     story.append(P("7.3 Panduan interaktif", "h2"))
     story.append(P("Pada pemakaian pertama, panduan interaktif menyorot tombol-tombol penting "
