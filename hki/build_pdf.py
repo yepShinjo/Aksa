@@ -22,7 +22,7 @@ from reportlab.platypus import (BaseDocTemplate, CondPageBreak, Flowable, Frame,
 
 # ---------------------------------------------------------------- CONFIG ----
 CONFIG = {
-    "judul": "AKSA – Aplikasi Pemindai dan Transliterasi Aksara Bali Berbasis Android",
+    "judul": "AKSA: Aplikasi Deteksi dan Transliterasi Aksara Bali Menggunakan YOLO Berbasis Android",
     "pencipta": ["[Nama Lengkap Pencipta 1]", "[Nama Lengkap Pencipta 2]"],
     "pemegang": "[Nama Pemegang Hak Cipta – sesuai kesepakatan / aturan Sentra HKI]",
     "institusi": "[Nama Program Studi, Fakultas, Universitas]",
