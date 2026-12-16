@@ -276,31 +276,53 @@ def find_shot(code):
     return None
 
 
+SHOW_PLACEHOLDERS = False  # True: draw a gray box for screenshots not supplied yet
+CACHE = Path(os.environ.get("TMPDIR", "/tmp")) / "aksa_hki_shots"
+FIG_NO = [0]
+
+
+def prepared(p):
+    """Downscale big screenshots so the PDF stays small; returns a path to embed."""
+    from PIL import Image as PILImage
+    im = PILImage.open(p)
+    if im.width <= 800:
+        return p, im.size
+    CACHE.mkdir(parents=True, exist_ok=True)
+    out = CACHE / (p.stem + ".jpg")
+    h = round(im.height * 720 / im.width)
+    im.convert("RGB").resize((720, h), PILImage.LANCZOS).save(out, "JPEG", quality=85)
+    return out, (720, h)
+
+
 def shot(code, label, w=50 * mm, max_h=100 * mm):
     p = find_shot(code)
     if p:
-        from PIL import Image as PILImage
-        iw, ih = PILImage.open(p).size
+        src, (iw, ih) = prepared(p)
         h = w * ih / iw
         if h > max_h:
             h = max_h
             w2 = h * iw / ih
         else:
             w2 = w
-        img = Image(str(p), width=w2, height=h)
+        img = Image(str(src), width=w2, height=h)
     else:
         img = ShotPlaceholder(w, max_h, code, label)
-    return [img, Spacer(1, 3), Paragraph(f"<b>Gambar {code}.</b> {label}", S["caption"])]
+    FIG_NO[0] += 1
+    return [img, Spacer(1, 3), Paragraph(f"<b>Gambar {FIG_NO[0]}.</b> {label}", S["caption"])]
 
 
 def shot_row(*specs):
-    """specs: (code, label) pairs, up to 3 per row."""
+    """specs: (code, label) or (code, label, width) tuples, up to 4 per row.
+    Screenshots not yet supplied are left out unless SHOW_PLACEHOLDERS is True."""
+    specs = [sp for sp in specs if SHOW_PLACEHOLDERS or find_shot(sp[0])]
+    if not specs:
+        return Spacer(1, 4)
     n = len(specs)
-    colw = CONTENT_W / max(n, 2) if n < 3 else CONTENT_W / 3
-    w = min(52 * mm, colw - 8 * mm)
-    cells = [shot(c, l, w=w) for c, l in specs]
+    colw = CONTENT_W / max(n, 3)
+    w = min(50 * mm, colw - 6 * mm)
+    cells = [shot(sp[0], sp[1], w=sp[2] if len(sp) > 2 else w) for sp in specs]
     t = Table([cells], colWidths=[colw] * n)
-    t.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"),
+    t.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "BOTTOM"),
                            ("ALIGN", (0, 0), (-1, -1), "CENTER"),
                            ("TOPPADDING", (0, 0), (-1, -1), 6),
                            ("BOTTOMPADDING", (0, 0), (-1, -1), 10)]))
@@ -552,7 +574,7 @@ def build():
     story.append(P("Saat dibuka, aplikasi menampilkan layar pembuka berlogo AKSA selama sekitar "
                    "3 detik, lalu masuk ke halaman Beranda (Aksa Lens). Pada pemakaian pertama, "
                    "aplikasi meminta izin kamera. Ketuk <b>Allow</b> agar pemindai dapat digunakan."))
-    story.append(shot_row(("S01", "Ikon AKSA di layar utama ponsel"),
+    story.append(shot_row(("S01", "Ikon AKSA di layar utama ponsel", 24 * mm),
                           ("S02", "Layar pembuka (splash screen)"),
                           ("S03", "Permintaan izin kamera")))
 
@@ -563,7 +585,8 @@ def build():
                    "<b>Lewati</b> untuk menutup panduan. Panduan dapat dibuka lagi kapan saja dari "
                    "menu <b>Pengaturan → Panduan</b>."))
     story.append(shot_row(("S04", "Panduan interaktif di halaman Beranda"),
-                          ("S05", "Panduan interaktif di halaman Kamus")))
+                          ("S05", "Panduan interaktif di halaman Kamus"),
+                          ("S05b", "Panduan interaktif di halaman Pengaturan")))
 
     story.append(P("7.4 Memindai aksara Bali secara langsung", "h2"))
     story += numbered([
@@ -575,7 +598,7 @@ def build():
         "(kanan bawah) untuk beralih antara kamera depan dan belakang.",
     ])
     story.append(shot_row(("S06", "Halaman Aksa Lens sebelum memindai"),
-                          ("S07", "Deteksi real-time: kotak aksara dan teks Latin"),
+                          ("S07", "Deteksi real-time: teks Latin di atas tulisan aksara"),
                           ("S08", "Deteksi real-time pada tulisan beberapa baris")))
 
     story.append(P("7.5 Memindai dari foto atau galeri", "h2"))
@@ -588,7 +611,8 @@ def build():
         "panah kembali untuk memindai lagi.",
     ])
     story.append(shot_row(("S09", "Memilih gambar dari galeri"),
-                          ("S10", "Editor potong dan putar gambar"),
+                          ("S10", "Memotong area tulisan"),
+                          ("S10b", "Memutar gambar"),
                           ("S11", "Halaman hasil deteksi dari foto")))
 
     story.append(P("7.6 Kamus aksara Bali", "h2"))
@@ -600,8 +624,8 @@ def build():
         "Ketuk gambar aksara untuk melihatnya dalam ukuran besar.",
     ])
     story.append(shot_row(("S12", "Daftar kamus aksara Bali"),
-                          ("S13", "Hasil pencarian di kamus"),
-                          ("S14", "Pratinjau gambar aksara")))
+                          ("S13", "Hasil pencarian \u201cwa\u201d di kamus"),
+                          ("S14", "Pratinjau gambar aksara (Wa)")))
 
     story.append(P("7.7 Pengaturan", "h2"))
     story += bullets([
